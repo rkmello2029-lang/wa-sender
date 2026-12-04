@@ -11,20 +11,30 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <title>Entrar — WhatsApp Auto Sender</title>
 <style>
-body{font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:20px;background:#f6f7f9;color:#111}
-h1{font-size:24px} h2{font-size:18px;margin-top:28px}
-.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:16px;margin:12px 0}
-label{display:block;margin:10px 0 4px;font-weight:600}
-input{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-button{background:#25D366;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;margin-top:10px;width:100%}
-button.secondary{background:#555}
-small{color:#666}
-.error{color:#b00;font-weight:600}
-.ok{color:#0a7d2c;font-weight:600}
+:root{--green:#075E54;--teal:#128C7E;--action:#00A884;--action-dark:#008069;--bg:#F0F2F5;--card:#fff;--ink:#111B21;--muted:#667781;--line:#E9EDEF;--radius:16px;--shadow:0 1px 2px rgba(17,27,33,.08),0 2px 8px rgba(17,27,33,.06)}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
+.top{background:var(--green);color:#fff;padding:22px 20px 26px;text-align:center}
+.top .logo{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;font-size:28px}
+.top h1{font-size:22px;margin:0}
+.top p{margin:6px 0 0;color:#D1F2EB;font-size:14px}
+.wrap{max-width:520px;margin:-14px auto 0;padding:0 16px 40px}
+h2{font-size:18px;margin:0 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:14px 0;box-shadow:var(--shadow)}
+label{display:block;margin:14px 0 6px;font-weight:600;font-size:15px}
+input{width:100%;padding:13px 14px;border:1.5px solid #D1D7DB;border-radius:12px;box-sizing:border-box;font:inherit;font-size:16px;min-height:48px}
+input:focus{outline:none;border-color:var(--action);box-shadow:0 0 0 3px rgba(0,168,132,.15)}
+button{background:var(--action);color:#fff;border:0;padding:13px 20px;border-radius:12px;font-weight:700;font-size:16px;cursor:pointer;margin-top:14px;width:100%;min-height:48px}
+button:active{background:var(--action-dark)}
+button.secondary{background:#fff;color:var(--ink);border:1.5px solid #D1D7DB}
+small{color:var(--muted)}
+.error{color:#B42318;font-weight:600}
+.ok{color:#067647;font-weight:600}
 </style>
 </head>
 <body>
-<h1>📱 WhatsApp Auto Sender</h1>
+<div class="top"><div class="logo">💬</div><h1>WA Sender</h1><p>WhatsApp Auto Sender</p></div>
+<div class="wrap">
 
 <div class="card" id="setup-card" style="display:none">
   <h2>Primeiro acesso — criar o master</h2>
@@ -43,6 +53,7 @@ small{color:#666}
   <button onclick="doLogin()">Entrar</button>
   <p id="login-msg"></p>
   <p><small>Esqueceu a senha? Peça ao master para redefini-la no Painel Master.</small></p>
+</div>
 </div>
 
 <script>

@@ -2,50 +2,143 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#25D366">
+<meta name="theme-color" content="#075E54">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="WA Sender">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<title>WhatsApp Auto Sender</title>
+<title>WA Sender — WhatsApp Auto Sender</title>
 <style>
-body{font-family:system-ui,sans-serif;max-width:900px;margin:0 auto;padding:20px;background:#f6f7f9;color:#111}
-h1{font-size:24px} h2{font-size:18px;margin-top:28px}
-.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:16px;margin:12px 0}
-label{display:block;margin:10px 0 4px;font-weight:600}
-input,textarea,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-button{background:#25D366;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;margin-top:10px}
-button.secondary{background:#555}
-pre{background:#111;color:#0f0;padding:12px;border-radius:8px;overflow:auto;max-height:300px;white-space:pre-wrap}
-small{color:#666}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:600px){.grid{grid-template-columns:1fr}}
+:root{
+  --green:#075E54; --teal:#128C7E; --action:#00A884; --action-dark:#008069;
+  --accent:#25D366; --bg:#F0F2F5; --card:#FFFFFF; --ink:#111B21; --muted:#667781;
+  --line:#E9EDEF; --amber-bg:#FEF3C7; --amber:#92400E; --red:#D92D20; --red-bg:#FEE4E2;
+  --blue:#175CD3; --blue-bg:#EFF4FF; --green-bg:#DCFCE7; --radius:16px;
+  --shadow:0 1px 2px rgba(17,27,33,.08),0 2px 8px rgba(17,27,33,.06);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
+a{color:var(--teal)}
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:20;background:var(--green);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.header-in{max-width:960px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px}
+.brand h1{font-size:19px;margin:0;line-height:1.2;white-space:nowrap}
+.brand small{display:block;font-size:12px;color:#D1F2EB;font-weight:400}
+.pill{margin-left:auto;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.pill.mock{background:var(--amber-bg);color:var(--amber)}
+.pill.live{background:var(--accent);color:#075E54}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav a,nav button{font-size:14px;font-weight:600;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;text-decoration:none;cursor:pointer}
+nav button{font-family:inherit}
+nav a:active,nav button:active{background:rgba(255,255,255,.28)}
+/* ---------- layout ---------- */
+main{max-width:960px;margin:0 auto;padding:16px 16px 48px}
+.who{color:var(--muted);font-size:14px;margin:4px 2px 12px}
+.who b{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.card h2{font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.card h2 .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:0 0 10px}
+.card .hint{color:var(--muted);font-size:14px;margin:0 0 12px}
+label{display:block;margin:14px 0 6px;font-weight:600;font-size:15px}
+input,textarea,select{width:100%;padding:13px 14px;border:1.5px solid #D1D7DB;border-radius:12px;box-sizing:border-box;font:inherit;font-size:16px;background:#fff;color:var(--ink);min-height:48px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--action);box-shadow:0 0 0 3px rgba(0,168,132,.15)}
+textarea{resize:vertical}
+button{background:var(--action);color:#fff;border:0;padding:13px 20px;border-radius:12px;font-weight:700;font-size:16px;cursor:pointer;margin-top:12px;min-height:48px;width:100%}
+button:active{background:var(--action-dark)}
+button.secondary{background:#fff;color:var(--ink);border:1.5px solid #D1D7DB}
+button.secondary:active{background:#F0F2F5}
+button.danger{background:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row button{flex:1;min-width:140px}
+small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:720px){
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid .card{margin:0}
+  button{width:auto}
+  .row button{flex:0 0 auto}
+}
+/* ---------- status ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.stat{background:#F0F2F5;border-radius:12px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:24px;line-height:1.1;color:var(--green)}
+.stat span{font-size:13px;color:var(--muted)}
+.prov{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tag{font-size:13px;font-weight:600;background:#F0F2F5;border-radius:999px;padding:6px 12px}
+.tag.warn{background:var(--amber-bg);color:var(--amber)}
+.tag.ok{background:var(--green-bg);color:#067647}
+.warnline{color:var(--amber);font-size:14px;margin:10px 0 0}
+/* ---------- contacts ---------- */
+.contact-row{display:flex;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);font-weight:400;cursor:pointer}
+.contact-row:last-child{border-bottom:0}
+.contact-row input{width:22px;height:22px;min-height:0;flex:0 0 22px;accent-color:var(--action);margin:0}
+.contact-row .nm{font-weight:600}
+.contact-row .ph{color:var(--muted);font-size:14px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.toolbar button{margin-top:0;width:auto;padding:10px 16px;min-height:44px}
+.sel-count{font-weight:700;color:var(--green);font-size:14px}
+/* ---------- lists ---------- */
+.list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+.item .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.item .title{font-weight:700}
+.item .meta{color:var(--muted);font-size:13px;margin-top:2px}
+.item .msg{font-size:14px;margin-top:6px;color:#334155;word-break:break-word}
+.item details{margin-top:8px;font-size:13px;color:var(--muted)}
+.item details summary{cursor:pointer;color:var(--teal);font-weight:600}
+.item pre{background:#111B21;color:#D1F2EB;padding:10px;border-radius:8px;overflow:auto;font-size:12px;white-space:pre-wrap;margin:8px 0 0}
+.chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.chip.sent{background:var(--green-bg);color:#067647}
+.chip.failed{background:var(--red-bg);color:#B42318}
+.chip.pending{background:var(--amber-bg);color:var(--amber)}
+.chip.scheduled{background:var(--blue-bg);color:var(--blue)}
+.chip.draft{background:#F0F2F5;color:var(--muted)}
+.empty{color:var(--muted);font-size:14px;padding:8px 0}
+audio{width:100%;margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:8px 16px 32px}
 </style>
 </head>
 <body>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-  <h1>📱 WhatsApp Auto Sender</h1>
-  <div><a href="/install.html">📱 Instalar app</a> &nbsp; <a href="/master.html">👑 Painel Master</a> &nbsp; <button class="secondary" style="width:auto;margin-top:0" onclick="logout()">Sair</button></div>
-</div>
-<p id="who"></p>
-<p>Envio automático via <b>Uazapi</b> ou <b>API Oficial da Meta</b>. O provedor é definido no arquivo <code>.env</code> — sem token, o sistema roda em modo <b>mock</b> (simula, não envia de verdade).</p>
+<header>
+  <div class="header-in">
+    <div class="brand">
+      <div class="logo">💬</div>
+      <h1>WA Sender<small>WhatsApp Auto Sender</small></h1>
+    </div>
+    <span class="pill mock" id="mode-pill">MODO TESTE</span>
+    <nav>
+      <a href="/install.html">📱 Instalar app</a>
+      <a href="/master.html">👑 Master</a>
+      <button type="button" onclick="logout()">Sair</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<p class="who" id="who"></p>
+
 <div class="card" id="status">Carregando status…</div>
 
 <div class="grid">
 <div class="card">
-<h2>Enviar agora</h2>
-<label>Número (com DDD)</label><input id="to" placeholder="11999999999">
+<h2><span class="dot"></span>Enviar agora</h2>
+<p class="hint">Uma mensagem para um número, na hora.</p>
+<label>Número (com DDD)</label><input id="to" placeholder="11999999999" inputmode="tel">
 <label>Mensagem — use {{nome}} para personalizar</label><textarea id="msg" rows="4" placeholder="Olá {{nome}}! ..."></textarea>
 <button onclick="sendNow()">Enviar agora</button>
 </div>
 
 <div class="card">
-<h2>Agendar</h2>
+<h2><span class="dot"></span>Agendar</h2>
+<p class="hint">Escolha a data e a hora que a mensagem sai.</p>
 <label>Nome (opcional)</label><input id="s-name" placeholder="Maria">
-<label>Número</label><input id="s-phone" placeholder="11999999999">
+<label>Número</label><input id="s-phone" placeholder="11999999999" inputmode="tel">
 <label>Mensagem</label><textarea id="s-msg" rows="3"></textarea>
 <label>Data e hora</label><input id="s-at" type="datetime-local">
 <button onclick="schedule()">Agendar envio</button>
@@ -53,34 +146,37 @@ small{color:#666}
 </div>
 
 <div class="card">
-<h2>Contatos — escolher quem recebe</h2>
-<small>Marque os contatos na lista abaixo. Depois use “Enviar para selecionados” ou “Agendar para selecionados”. Só envie para quem autorizou receber (LGPD).</small>
+<h2><span class="dot"></span>Contatos — escolher quem recebe</h2>
+<p class="hint">Marque os contatos na lista. Depois use “Enviar para selecionados” ou “Agendar para selecionados”. Só envie para quem autorizou receber (LGPD).</p>
 <div id="contact-list">Carregando…</div>
+<div class="toolbar">
 <button class="secondary" onclick="selectAll(true)">Selecionar todos</button>
 <button class="secondary" onclick="selectAll(false)">Limpar seleção</button>
-<span id="sel-count"></span>
+<span class="sel-count" id="sel-count"></span>
+</div>
 </div>
 
 <div class="grid">
 <div class="card">
-<h2>Adicionar um contato</h2>
+<h2><span class="dot"></span>Adicionar um contato</h2>
 <label>Nome</label><input id="c-name">
-<label>Número</label><input id="c-phone">
+<label>Número</label><input id="c-phone" inputmode="tel">
 <button onclick="addContact()">Adicionar contato</button>
 </div>
 
 <div class="card">
-<h2>Importar por lista</h2>
-<small>Cole uma pessoa por linha. Aceita: <code>Maria,11999999999</code> &nbsp;|&nbsp; <code>Maria;11999999999</code> &nbsp;|&nbsp; <code>Maria 11999999999</code> &nbsp;|&nbsp; só o número. Também aceita arquivo .csv / .txt com o mesmo formato.</small>
+<h2><span class="dot"></span>Importar por lista</h2>
+<p class="hint">Cole uma pessoa por linha. Aceita: <code>Maria,11999999999</code> | <code>Maria;11999999999</code> | <code>Maria 11999999999</code> | só o número. Também aceita arquivo .csv / .txt com o mesmo formato.</p>
 <label>Lista</label><textarea id="import-text" rows="5" placeholder="Maria,11999999999&#10;João,11888888888&#10;11977777777"></textarea>
-<input type="file" id="import-file" accept=".csv,.txt" onchange="loadImportFile(event)">
+<label>Ou escolha um arquivo</label><input type="file" id="import-file" accept=".csv,.txt" onchange="loadImportFile(event)">
 <button onclick="importList()">Importar lista</button>
 <div id="import-result"></div>
 </div>
 </div>
 
 <div class="card">
-<h2>Enviar para os selecionados</h2>
+<h2><span class="dot"></span>Enviar para os selecionados</h2>
+<p class="hint">A mesma mensagem para todo mundo marcado, com {{nome}} de cada um.</p>
 <label>Mensagem — use {{nome}} para personalizar por contato</label><textarea id="bulk-msg" rows="3" placeholder="Olá {{nome}}! ..."></textarea>
 <button onclick="sendBulk()">Enviar agora para selecionados</button>
 <label style="margin-top:16px">Ou agendar para os selecionados</label>
@@ -89,19 +185,19 @@ small{color:#666}
 </div>
 
 <div class="card">
-<h2>🎙️ Áudio com ElevenLabs</h2>
-<small>Digite o texto, gere o áudio com a voz da ElevenLabs e ouça antes de enviar. O sistema limpa o texto antes de gerar — tira link e emoji, expande abreviação e desfaz CAPS — para a voz não estourar nem errar a pronúncia. Sem chave no <code>.env</code>, ele gera um áudio simulado para testar o fluxo.</small>
+<h2><span class="dot"></span>🎙️ Áudio com ElevenLabs</h2>
+<p class="hint">Digite o texto, gere o áudio com a voz da ElevenLabs e ouça antes de enviar. O sistema limpa o texto antes de gerar — tira link e emoji, expande abreviação e desfaz CAPS — para a voz não estourar nem errar a pronúncia. Sem chave configurada, ele gera um áudio simulado para testar o fluxo.</p>
 <label>Voz</label><select id="voice-select"></select>
 <label>Texto do áudio — use {{nome}}</label><textarea id="tts-text" rows="3" placeholder="Olá {{nome}}! Aqui é da nossa loja..."></textarea>
 <button onclick="generateAudio()">Gerar áudio</button>
-<audio id="tts-player" controls style="width:100%;margin-top:10px;display:none"></audio>
+<audio id="tts-player" controls style="display:none"></audio>
 <div id="tts-result"></div>
 <button class="secondary" onclick="sendAudioToSelected()">Enviar este áudio para selecionados</button>
 </div>
 
 <div class="card">
-<h2>📣 Campanhas / Automação</h2>
-<small>Monte uma sequência: texto, áudio (ElevenLabs), vídeo ou imagem — um passo depois do outro, para os contatos selecionados. Vídeo/imagem precisam de URL pública do arquivo.</small>
+<h2><span class="dot"></span>📣 Campanhas / Automação</h2>
+<p class="hint">Monte uma sequência: texto, áudio (ElevenLabs), vídeo ou imagem — um passo depois do outro, para os contatos selecionados. Vídeo/imagem precisam de URL pública do arquivo.</p>
 <label>Nome da campanha</label><input id="camp-name" placeholder="Lançamento dezembro">
 <label>Data e hora (deixe vazio para enviar na hora)</label><input id="camp-at" type="datetime-local">
 <div class="grid">
@@ -112,16 +208,29 @@ small{color:#666}
 <label>URL da mídia (só para vídeo/imagem, ou áudio já pronto)</label><input id="step-url" placeholder="https://exemplo.com/video.mp4">
 <button class="secondary" onclick="addStep()">+ Adicionar passo</button>
 <div id="step-list"></div>
+<div class="row">
 <button onclick="createCampaign(false)">Enviar campanha agora</button>
 <button class="secondary" onclick="createCampaign(true)">Agendar campanha</button>
+</div>
 <div id="camp-result"></div>
 </div>
 
-<div class="card"><h2>Campanhas criadas</h2><pre id="campaigns">—</pre></div>
-<div class="card"><h2>Agendamentos</h2><pre id="schedules">—</pre></div>
-<div class="card"><h2>Logs de envio</h2><pre id="logs">—</pre><button class="secondary" onclick="refresh()">Atualizar</button></div>
+<div class="card"><h2><span class="dot"></span>Campanhas criadas</h2><div class="list" id="campaigns"><p class="empty">—</p></div></div>
+<div class="card"><h2><span class="dot"></span>Agendamentos</h2><div class="list" id="schedules"><p class="empty">—</p></div></div>
+<div class="card"><h2><span class="dot"></span>Logs de envio</h2><div class="list" id="logs"><p class="empty">—</p></div><button class="secondary" onclick="refresh()">Atualizar</button></div>
+</main>
+
+<footer>WA Sender — envie somente para quem autorizou receber (LGPD).</footer>
 
 <script>
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDate(iso){ if(!iso) return ''; const d = new Date(iso); return isNaN(d) ? String(iso) : d.toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}); }
+function chip(status){
+  const s = String(status || '').toLowerCase();
+  const cls = s === 'sent' ? 'sent' : s === 'failed' ? 'failed' : s === 'pending' ? 'pending' : s === 'scheduled' ? 'scheduled' : 'draft';
+  const label = {sent:'Enviado', failed:'Falhou', pending:'Pendente', scheduled:'Agendado', draft:'Rascunho'}[s] || esc(status || '—');
+  return `<span class="chip ${cls}">${label}</span>`;
+}
 function authToken(){ return localStorage.getItem('wa_token') || ''; }
 async function api(path, opts){
   const r = await fetch(path, {headers:{'Content-Type':'application/json','Authorization': authToken() ? 'Bearer '+authToken() : ''}, ...opts});
@@ -138,20 +247,20 @@ async function logout(){
 async function showWho(){
   try{
     const me = await api('/api/auth/me');
-    document.getElementById('who').innerHTML = '<small>Logado como <b>'+me.user.name+'</b> ('+me.user.email+' — '+me.user.role+')</small>';
+    document.getElementById('who').innerHTML = 'Logado como <b>'+esc(me.user.name)+'</b> ('+esc(me.user.email)+' — '+esc(me.user.role)+')';
   }catch(e){ /* refresh() já redireciona em 401 */ }
 }
 let contacts = [];
 function renderContacts(){
   const el = document.getElementById('contact-list');
-  if(!contacts.length){ el.innerHTML = '<p><small>Nenhum contato ainda. Adicione um ou importe uma lista abaixo.</small></p>'; document.getElementById('sel-count').textContent=''; return; }
+  if(!contacts.length){ el.innerHTML = '<p class="empty">Nenhum contato ainda. Adicione um ou importe uma lista abaixo.</p>'; document.getElementById('sel-count').textContent=''; return; }
   el.innerHTML = contacts.map(c =>
-    `<label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" class="contact-check" value="${c.id}" style="width:auto" onchange="updateSelCount()"> ${c.name} — ${c.phone}${c.optIn===false?' (sem consentimento)':''}</label>`
+    `<label class="contact-row"><input type="checkbox" class="contact-check" value="${esc(c.id)}" onchange="updateSelCount()"><span><span class="nm">${esc(c.name)}</span><br><span class="ph">${esc(c.phone)}${c.optIn===false?' — sem consentimento':''}</span></span></label>`
   ).join('');
   updateSelCount();
 }
 function getSelected(){ return [...document.querySelectorAll('.contact-check:checked')].map(x=>x.value); }
-function updateSelCount(){ document.getElementById('sel-count').textContent = getSelected().length ? ` — ${getSelected().length} selecionado(s)` : ''; }
+function updateSelCount(){ document.getElementById('sel-count').textContent = getSelected().length ? `${getSelected().length} selecionado(s)` : ''; }
 function selectAll(v){ document.querySelectorAll('.contact-check').forEach(x=>x.checked=v); updateSelCount(); }
 async function loadImportFile(e){
   const f = e.target.files[0]; if(!f) return;
@@ -160,7 +269,7 @@ async function loadImportFile(e){
 async function importList(){
   try{
     const r = await api('/api/contacts/import',{method:'POST', body:JSON.stringify({text:document.getElementById('import-text').value})});
-    document.getElementById('import-result').innerHTML = `<p><small>Adicionados: ${r.added.length} &nbsp;|&nbsp; Já existiam: ${r.duplicates.length} &nbsp;|&nbsp; Ignorados: ${r.skipped.length}${r.skipped.length?'<br>'+r.skipped.join('<br>'):''}</small></p>`;
+    document.getElementById('import-result').innerHTML = `<p><small>Adicionados: ${r.added.length} &nbsp;|&nbsp; Já existiam: ${r.duplicates.length} &nbsp;|&nbsp; Ignorados: ${r.skipped.length}${r.skipped.length?'<br>'+esc(r.skipped.join('<br>')):''}</small></p>`;
     refresh();
   }catch(e){ alert('Erro: '+e.message); }
 }
@@ -184,7 +293,7 @@ async function loadVoices(){
   try{
     const v = await api('/api/elevenlabs/voices');
     const list = v.voices || [];
-    document.getElementById('voice-select').innerHTML = list.map(x=>`<option value="${x.voice_id}">${x.name} (${x.voice_id})</option>`).join('') || '<option value="">Padrão</option>';
+    document.getElementById('voice-select').innerHTML = list.map(x=>`<option value="${esc(x.voice_id)}">${esc(x.name)} (${esc(x.voice_id)})</option>`).join('') || '<option value="">Padrão</option>';
   }catch(e){ document.getElementById('voice-select').innerHTML = '<option value="">Padrão</option>'; }
 }
 async function generateAudio(){
@@ -192,7 +301,7 @@ async function generateAudio(){
     const r = await api('/api/tts',{method:'POST', body:JSON.stringify({text:document.getElementById('tts-text').value, voiceId:document.getElementById('voice-select').value})});
     lastAudio = r;
     const p = document.getElementById('tts-player'); p.src = r.url; p.style.display='block';
-    document.getElementById('tts-result').innerHTML = `<p><small>Áudio gerado: ${r.file} (${r.size} bytes)${r.mock?' — simulado, sem chave ElevenLabs':''}${r.chunks>1?` — dividido em ${r.chunks} partes`:''}</small></p>${r.normalizedText?`<p><small>Texto falado: ${r.normalizedText}</small></p>`:''}`;
+    document.getElementById('tts-result').innerHTML = `<p><small>Áudio gerado: ${esc(r.file)} (${r.size} bytes)${r.mock?' — simulado, sem chave ElevenLabs':''}${r.chunks>1?` — dividido em ${r.chunks} partes`:''}</small></p>${r.normalizedText?`<p><small>Texto falado: ${esc(r.normalizedText)}</small></p>`:''}`;
   }catch(e){ alert('Erro: '+e.message); }
 }
 async function sendAudioToSelected(){
@@ -208,7 +317,7 @@ function addStep(){
   const s = { kind: document.getElementById('step-kind').value, text: document.getElementById('step-text').value, mediaUrl: document.getElementById('step-url').value || undefined, voiceId: document.getElementById('voice-select').value || undefined, delaySeconds: Number(document.getElementById('step-delay').value || 5) };
   if(!s.text && !s.mediaUrl) return alert('Informe o texto ou a URL da mídia do passo.');
   campaignSteps.push(s);
-  document.getElementById('step-list').innerHTML = campaignSteps.map((x,i)=>`<p><small>${i+1}. [${x.kind}] ${x.text||x.mediaUrl||''} (espera ${x.delaySeconds}s)</small></p>`).join('');
+  document.getElementById('step-list').innerHTML = campaignSteps.map((x,i)=>`<p><small>${i+1}. [${esc(x.kind)}] ${esc(x.text||x.mediaUrl||'')} (espera ${x.delaySeconds}s)</small></p>`).join('');
   document.getElementById('step-text').value=''; document.getElementById('step-url').value='';
 }
 async function createCampaign(schedule){
@@ -228,16 +337,47 @@ async function createCampaign(schedule){
     refresh();
   }catch(e){ alert('Erro: '+e.message); }
 }
+function renderCampaigns(list){
+  const el = document.getElementById('campaigns');
+  if(!list.length){ el.innerHTML = '<p class="empty">Nenhuma campanha ainda.</p>'; return; }
+  el.innerHTML = list.map(c => {
+    const nContatos = (c.contactIds || []).length + (c.phones || []).length;
+    const steps = (c.steps || []).map(s => `[${esc(s.kind)}] ${esc(s.text || s.mediaUrl || '')}`).join('<br>');
+    return `<div class="item"><div class="top"><div><div class="title">${esc(c.name || 'Campanha')}</div><div class="meta">${(c.steps || []).length} passo(s) • ${nContatos} contato(s) • ${c.sendAt ? fmtDate(c.sendAt) : 'sem agendamento'} • criada ${fmtDate(c.createdAt)}</div></div>${chip(c.status)}</div>${steps ? `<details><summary>Ver passos</summary><div class="msg">${steps}</div></details>` : ''}</div>`;
+  }).join('');
+}
+function renderSchedules(list){
+  const el = document.getElementById('schedules');
+  if(!list.length){ el.innerHTML = '<p class="empty">Nenhum agendamento.</p>'; return; }
+  el.innerHTML = list.map(s => `<div class="item"><div class="top"><div><div class="title">${esc(s.name || s.phone || 'Agendamento')}</div><div class="meta">${esc(s.phone || '')} • ${fmtDate(s.sendAt)}</div></div>${chip(s.status)}</div><div class="msg">${esc(s.message || '')}</div>${s.result ? `<details><summary>Resultado</summary><div class="msg">${esc(s.result)}</div></details>` : ''}</div>`).join('');
+}
+function renderLogs(list){
+  const el = document.getElementById('logs');
+  if(!list.length){ el.innerHTML = '<p class="empty">Nenhum envio registrado ainda.</p>'; return; }
+  el.innerHTML = list.map(l => `<div class="item"><div class="top"><div><div class="title">${esc(l.phone || '')}</div><div class="meta">${fmtDate(l.at)} • ${esc(l.provider || '')}</div></div>${chip(l.status)}</div><div class="msg">${esc(l.message || '')}</div>${l.detail ? `<details><summary>Detalhes</summary><div class="msg">${esc(l.detail)}</div></details>` : ''}</div>`).join('');
+}
 async function refresh(){
   try{
     const s = await api('/api/status');
+    const pill = document.getElementById('mode-pill');
+    if(s.configured){ pill.textContent = 'ATIVO'; pill.className = 'pill live'; }
+    else { pill.textContent = 'MODO TESTE'; pill.className = 'pill mock'; }
     document.getElementById('status').innerHTML =
-      `<b>Provedor:</b> ${s.provider} &nbsp;|&nbsp; <b>Configurado:</b> ${s.configured?'sim':'não — modo mock / falta token'} &nbsp;|&nbsp; <b>ElevenLabs:</b> ${s.elevenlabsConfigured?'configurado':'não configurado (mock)'}<br>
-       <b>Contatos:</b> ${s.counts.contacts} &nbsp;|&nbsp; <b>Pendentes:</b> ${s.counts.pending} &nbsp;|&nbsp; <b>Campanhas:</b> ${s.counts.campaigns}<br><small>${s.warning}</small>`;
+      `<h2><span class="dot"></span>Status do sistema</h2>
+       <div class="stats">
+         <div class="stat"><b>${s.counts.contacts}</b><span>Contatos</span></div>
+         <div class="stat"><b>${s.counts.pending}</b><span>Pendentes</span></div>
+         <div class="stat"><b>${s.counts.campaigns}</b><span>Campanhas</span></div>
+       </div>
+       <div class="prov">
+         <span class="tag ${s.configured ? 'ok' : 'warn'}">Provedor: ${esc(s.provider)}${s.configured ? '' : ' — sem token'}</span>
+         <span class="tag ${s.elevenlabsConfigured ? 'ok' : 'warn'}">ElevenLabs: ${s.elevenlabsConfigured ? 'configurado' : 'não configurado (mock)'}</span>
+       </div>
+       ${s.warning ? `<p class="warnline">${esc(s.warning)}</p>` : ''}`;
     contacts = await api('/api/contacts'); renderContacts();
-    document.getElementById('campaigns').textContent = JSON.stringify(await api('/api/campaigns'), null, 2);
-    document.getElementById('schedules').textContent = JSON.stringify(await api('/api/schedules'), null, 2);
-    document.getElementById('logs').textContent = JSON.stringify(await api('/api/logs'), null, 2);
+    renderCampaigns(await api('/api/campaigns'));
+    renderSchedules(await api('/api/schedules'));
+    renderLogs(await api('/api/logs'));
   }catch(e){ document.getElementById('status').textContent = 'Erro ao carregar: '+e.message; }
 }
 async function sendNow(){

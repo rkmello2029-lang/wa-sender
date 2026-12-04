@@ -11,31 +11,42 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <title>Painel Master — WhatsApp Auto Sender</title>
 <style>
-body{font-family:system-ui,sans-serif;max-width:900px;margin:0 auto;padding:20px;background:#f6f7f9;color:#111}
-h1{font-size:24px} h2{font-size:18px;margin-top:28px}
-.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:16px;margin:12px 0}
-label{display:block;margin:10px 0 4px;font-weight:600}
-input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-button{background:#25D366;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;margin-top:10px}
-button.secondary{background:#555}
-button.danger{background:#c0392b}
-button.small{padding:6px 10px;margin:2px;font-size:13px;width:auto}
-small{color:#666}
-table{width:100%;border-collapse:collapse}
-th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;font-size:14px}
-.error{color:#b00;font-weight:600}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.topbar a{color:#111}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:600px){.grid{grid-template-columns:1fr}}
+:root{--green:#075E54;--teal:#128C7E;--action:#00A884;--action-dark:#008069;--bg:#F0F2F5;--card:#fff;--ink:#111B21;--muted:#667781;--line:#E9EDEF;--radius:16px;--shadow:0 1px 2px rgba(17,27,33,.08),0 2px 8px rgba(17,27,33,.06)}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
+a{color:var(--teal)}
+header{position:sticky;top:0;z-index:20;background:var(--green);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.header-in{max-width:960px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.header-in h1{font-size:19px;margin:0}
+.header-in nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.header-in nav a,.header-in nav button{font-size:14px;font-weight:600;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;text-decoration:none;cursor:pointer;font-family:inherit}
+main{max-width:960px;margin:0 auto;padding:16px 16px 48px}
+h2{font-size:18px;margin:0 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+label{display:block;margin:14px 0 6px;font-weight:600;font-size:15px}
+input,select{width:100%;padding:13px 14px;border:1.5px solid #D1D7DB;border-radius:12px;box-sizing:border-box;font:inherit;font-size:16px;min-height:48px;background:#fff}
+input:focus,select:focus{outline:none;border-color:var(--action);box-shadow:0 0 0 3px rgba(0,168,132,.15)}
+button{background:var(--action);color:#fff;border:0;padding:13px 20px;border-radius:12px;font-weight:700;font-size:16px;cursor:pointer;margin-top:12px;min-height:48px;width:100%}
+button:active{background:var(--action-dark)}
+button.secondary{background:#fff;color:var(--ink);border:1.5px solid #D1D7DB}
+button.danger{background:#D92D20}
+button.small{padding:8px 12px;margin:2px;font-size:13px;width:auto;min-height:36px}
+small{color:var(--muted)}
+.table-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;font-size:14px}
+.error{color:#B42318;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:720px){.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid .card{margin:0}button{width:auto}}
 </style>
 </head>
 <body>
-<div class="topbar">
+<header><div class="header-in">
   <h1>👑 Painel Master</h1>
-  <div><a href="/">← Voltar ao painel</a> &nbsp; <button class="secondary small" onclick="logout()">Sair</button></div>
-</div>
-<p id="who"></p>
+  <nav><a href="/">← Voltar ao painel</a><button type="button" onclick="logout()">Sair</button></nav>
+</div></header>
+<main>
+<p id="who" style="color:var(--muted);font-size:14px;margin:4px 2px 12px"></p>
 <div id="forbidden" class="card error" style="display:none">Acesso negado (403): só o master pode abrir o Painel Master.</div>
 
 <div id="content" style="display:none">
@@ -69,13 +80,16 @@ th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;font-size:14px}
 
   <div class="card">
     <h2>Usuários</h2>
+    <div class="table-wrap">
     <table>
       <thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Ativo</th><th>Último login</th><th>Ações</th></tr></thead>
       <tbody id="users-body"><tr><td colspan="6">Carregando…</td></tr></tbody>
     </table>
+    </div>
     <p><small>Papéis: <b>master</b> gerencia usuários; <b>admin</b> faz tudo menos gerenciar usuários; <b>operator</b> envia, agenda, campanhas e contatos; <b>viewer</b> só lê. Não é possível excluir a si mesmo nem o último master.</small></p>
   </div>
 </div>
+</main>
 
 <script>
 function token(){ return localStorage.getItem('wa_token') || ''; }
