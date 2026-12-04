@@ -1,0 +1,1 @@
+{"description":"Sistema de envio automático de WhatsApp via Uazapi ou API Oficial da Meta","engines":{"node":">=18"},"main":"server.js","name":"whatsapp-auto-sender","scripts":{"start":"node server.js","verify":"node verificar.js"},"version":"1.0.0"}

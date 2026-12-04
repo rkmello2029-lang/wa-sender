@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalar o app — WA Sender</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#25D366">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="WA Sender">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<script src="https://cdn.jsdelivr.net/npm/davidshimjs-qrcodejs@0.0.2/qrcode.min.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:20px;background:#075E54;color:#111}
+.hero{background:#fff;border-radius:16px;padding:24px 16px;text-align:center}
+.hero img{width:96px;height:96px;border-radius:22px}
+.hero h1{font-size:24px;margin:12px 0 4px}
+.hero p{color:#555;margin:4px 0}
+.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:16px;margin:12px 0}
+button{background:#25D366;color:#fff;border:0;padding:16px 18px;border-radius:12px;font-weight:800;font-size:18px;cursor:pointer;width:100%}
+button.secondary{background:#555;font-size:15px;padding:12px}
+button:disabled{background:#999;cursor:default}
+input{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+small{color:#666}
+.ok{color:#0a7d2c;font-weight:700}
+.bad{color:#b00;font-weight:700}
+ol li{margin:10px 0}
+#qrcode{display:flex;justify-content:center;padding:12px 0}
+#qrcode img,#qrcode canvas{border:8px solid #fff;box-shadow:0 0 0 1px #ddd}
+.pill{display:inline-block;padding:4px 12px;border-radius:20px;font-size:13px;font-weight:700}
+.pill.green{background:#dcf8c6;color:#075E54}
+.pill.red{background:#fde8e8;color:#b00}
+.pill.grey{background:#eee;color:#555}
+</style>
+</head>
+<body>
+
+<div class="hero">
+<img src="/icons/icon-192.png" alt="WA Sender">
+<h1>WA Sender</h1>
+<p>Envio automático de WhatsApp no seu celular</p>
+<p><span id="server-pill" class="pill grey">Verificando servidor…</span></p>
+<button id="install-btn" style="margin-top:14px">⬇️ Instalar o app</button>
+<p id="install-msg"><small>Toque no botão acima para instalar. É só 1 toque, sem Play Store.</small></p>
+<p id="installed-msg" style="display:none"><span class="ok">✅ App já instalado!</span> <a href="/">Abrir o app →</a></p>
+</div>
+
+<div class="card" id="how-card">
+<h2>Como instalar</h2>
+<div id="how-android" style="display:none">
+<ol>
+<li>Toque em <b>“Instalar o app”</b> aqui em cima.</li>
+<li>Confirme em <b>Instalar</b>. Pronto: o ícone aparece na tela inicial.</li>
+<li>Se o botão não abrir nada, toque nos <b>três pontinhos ⋮</b> do Chrome &gt; <b>Instalar app</b>.</li>
+</ol>
+</div>
+<div id="how-iphone" style="display:none">
+<ol>
+<li>No Safari, toque em <b>Compartilhar ⤴</b>.</li>
+<li>Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>.</li>
+<li>O ícone aparece na tela inicial. (No iPhone o botão acima não instala sozinho: é o Safari que instala.)</li>
+</ol>
+</div>
+<div id="how-other" style="display:none">
+<ol>
+<li>Toque em <b>“Instalar o app”</b> aqui em cima e confirme.</li>
+<li>Se não aparecer, use o menu do navegador &gt; <b>Instalar</b> / <b>Adicionar à tela inicial</b>.</li>
+</ol>
+</div>
+<p><a href="/">Já instalei — abrir o app →</a></p>
+</div>
+
+<div class="card">
+<h2>📷 Abrir no outro celular (QR Code)</h2>
+<p><small>Apontando a câmera de outro celular para este código, ele abre este instalador direto.</small></p>
+<div id="qrcode"></div>
+<p style="text-align:center"><small id="qr-url"></small></p>
+<p><button class="secondary" onclick="copyLink()">Copiar o link do instalador</button></p>
+</div>
+
+<div class="card">
+<h2>⚠️ Antes de instalar</h2>
+<p>O app é a tela do sistema: ele precisa do servidor rodando para funcionar.</p>
+<ol>
+<li><b>Mesmo Wi-Fi:</b> no computador rode <code>node server.js</code> e abra no celular <code>http://IP-DO-COMPUTADOR:3000</code> (o servidor mostra esse endereço ao subir).</li>
+<li><b>Fora de casa:</b> publique o servidor com HTTPS e abra esse endereço no celular.</li>
+<li>Depois faça login com o usuário criado pelo master.</li>
+</ol>
+<p><small>Sem o servidor no ar, o app instalado abre na tela de login sem conexão.</small></p>
+</div>
+
+<script>
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+const ua = navigator.userAgent || '';
+const isIPhone = /iPhone|iPad|iPod/i.test(ua);
+const isAndroid = /Android/i.test(ua);
+document.getElementById(isIPhone ? 'how-iphone' : isAndroid ? 'how-android' : 'how-other').style.display = 'block';
+if (isStandalone) {
+  document.getElementById('installed-msg').style.display = 'block';
+  document.getElementById('install-btn').style.display = 'none';
+  document.getElementById('install-msg').innerHTML = '<small>Você já está dentro do app instalado.</small>';
+}
+// Status do servidor
+fetch('/api/auth/status').then(r => {
+  const pill = document.getElementById('server-pill');
+  if (r.ok) { pill.className = 'pill green'; pill.textContent = '● Servidor conectado'; }
+  else { pill.className = 'pill red'; pill.textContent = '● Servidor sem resposta — rode node server.js'; }
+}).catch(() => {
+  const pill = document.getElementById('server-pill');
+  pill.className = 'pill red'; pill.textContent = '● Sem conexão com o servidor';
+});
+// QR Code do endereço atual
+const url = location.origin + '/install.html';
+document.getElementById('qr-url').textContent = url;
+try {
+  if (window.QRCode) new QRCode(document.getElementById('qrcode'), { text: url, width: 200, height: 200 });
+  else document.getElementById('qrcode').innerHTML = '<small>QR indisponível offline — copie o link abaixo.</small>';
+} catch (e) { document.getElementById('qrcode').innerHTML = '<small>QR indisponível — copie o link abaixo.</small>'; }
+function copyLink() {
+  const done = () => { document.getElementById('qr-url').textContent = 'Link copiado!'; };
+  if (navigator.clipboard) navigator.clipboard.writeText(url).then(done).catch(() => prompt('Copie o link:', url));
+  else prompt('Copie o link:', url);
+}
+// Instalação em 1 toque (Android/Chrome)
+let deferredPrompt = null;
+const btn = document.getElementById('install-btn');
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault(); deferredPrompt = e;
+  btn.disabled = false;
+  document.getElementById('install-msg').innerHTML = '<small>Pronto para instalar em 1 toque.</small>';
+});
+btn.addEventListener('click', async () => {
+  if (isIPhone) { document.getElementById('how-iphone').scrollIntoView({ behavior: 'smooth' }); return; }
+  if (!deferredPrompt) {
+    document.getElementById('install-msg').innerHTML = '<small>Seu navegador não liberou o botão automático agora. Use o passo a passo abaixo (menu do navegador → Instalar app). Se já instalou, <a href="/">abra o app</a>.</small>';
+    return;
+  }
+  deferredPrompt.prompt();
+  const choice = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  if (choice && choice.outcome === 'accepted') {
+    document.getElementById('install-msg').innerHTML = '<span class="ok">✅ Instalando… procure o ícone “WA Sender” na tela inicial.</span>';
+  }
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installed-msg').style.display = 'block';
+  document.getElementById('install-msg').innerHTML = '<span class="ok">✅ App instalado!</span> <a href="/">Abrir o app →</a>';
+});
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>

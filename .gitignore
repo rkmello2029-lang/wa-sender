@@ -1,0 +1,9 @@
+node_modules/
+.env
+data.json
+.porta
+media/
+*.log
+mobile-app/android/app/build/
+mobile-app/ios/Pods/
+.DS_Store

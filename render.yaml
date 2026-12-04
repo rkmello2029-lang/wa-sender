@@ -1,0 +1,20 @@
+# Deploy na Render (plano gratuito) — WA Sender
+# Como usar: veja HOSPEDAR.md. O Render lê este arquivo e cria o serviço sozinho.
+services:
+  - type: web
+    name: wa-sender
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/auth/status
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Depois do primeiro deploy, preencha no painel da Render (Environment):
+      # PROVIDER=uazapi (ou official, ou mock)
+      # UAZAPI_TOKEN=seu token (nunca cole token no chat)
+      # ELEVENLABS_API_KEY=sua chave (se for usar áudio)
+      # ELEVENLABS_VOICE_ID=id da sua voz clonada (opcional)
+      # WHATSAPP_TOKEN e PHONE_NUMBER_ID (só se PROVIDER=official)
+      # MASTER_EMAIL e MASTER_PASSWORD (cria o login mestre no primeiro acesso)

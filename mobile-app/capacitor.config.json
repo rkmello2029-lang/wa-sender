@@ -1,0 +1,1 @@
+{"android":{"allowMixedContent":true},"appId":"com.nexissolucoes.wasender","appName":"WA Sender","backgroundColor":"#075E54","server":{"cleartext":true,"hostname":"localhost","url":"http://localhost:3000"},"webDir":"www"}

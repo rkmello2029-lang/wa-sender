@@ -1,0 +1,28 @@
+WA SENDER — INSTALADOR (leia primeiro)
+=====================================
+
+O QUE É: sistema de envio automático de WhatsApp (texto, áudio com
+ElevenLabs, vídeo e campanhas), com Painel Master e app para celular.
+
+INSTALAR EM 3 PASSOS (no computador ou servidor):
+1. Descompacte esta pasta e abra o terminal dentro dela.
+2. Copie o arquivo de configuração:  cp .env.example .env
+   (no Windows: copie .env.example e renomeie para .env)
+3. Rode:  node server.js
+   Precisa do Node.js 18 ou maior instalado (https://nodejs.org).
+
+ABRIR NO CELULAR:
+- No computador vai aparecer: "No celular (mesmo Wi-Fi): http://IP:3000"
+- Abra esse endereço no celular e toque em "Instalar o app".
+- Ou abra http://IP:3000/install.html no celular.
+- Primeiro acesso: crie o usuário master na tela de login.
+
+VERIFICAR SE ESTÁ TUDO CERTO:
+  node verificar.js        (esperado: 31 PASS, 0 FAIL)
+
+SE A PORTA ESTIVER OCUPADA:
+Não precisa fazer nada: o servidor sobe sozinho na próxima porta
+livre (3001, 3002...) e grava a porta no arquivo .porta.
+
+NUNCA cole tokens ou senhas no chat. Tokens vão no arquivo .env.
+Guia completo: README.md

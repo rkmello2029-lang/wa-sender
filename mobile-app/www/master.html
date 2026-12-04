@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#25D366">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WA Sender">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>Painel Master — WhatsApp Auto Sender</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:900px;margin:0 auto;padding:20px;background:#f6f7f9;color:#111}
+h1{font-size:24px} h2{font-size:18px;margin-top:28px}
+.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:16px;margin:12px 0}
+label{display:block;margin:10px 0 4px;font-weight:600}
+input,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+button{background:#25D366;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;margin-top:10px}
+button.secondary{background:#555}
+button.danger{background:#c0392b}
+button.small{padding:6px 10px;margin:2px;font-size:13px;width:auto}
+small{color:#666}
+table{width:100%;border-collapse:collapse}
+th,td{border-bottom:1px solid #eee;padding:8px;text-align:left;font-size:14px}
+.error{color:#b00;font-weight:600}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.topbar a{color:#111}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>👑 Painel Master</h1>
+  <div><a href="/">← Voltar ao painel</a> &nbsp; <button class="secondary small" onclick="logout()">Sair</button></div>
+</div>
+<p id="who"></p>
+<div id="forbidden" class="card error" style="display:none">Acesso negado (403): só o master pode abrir o Painel Master.</div>
+
+<div id="content" style="display:none">
+  <div class="card" id="status">Carregando status…</div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Criar usuário</h2>
+      <label>Nome</label><input id="u-name" placeholder="Nome da pessoa">
+      <label>E-mail</label><input id="u-email" type="email" placeholder="pessoa@exemplo.com">
+      <label>Senha (mínimo 8 caracteres)</label><input id="u-password" type="password">
+      <label>Papel</label>
+      <select id="u-role">
+        <option value="operator">operator — enviar, agendar, campanhas, contatos</option>
+        <option value="admin">admin — tudo, exceto gerenciar usuários</option>
+        <option value="viewer">viewer — só leitura</option>
+        <option value="master">master — tudo, incluindo gerenciar usuários</option>
+      </select>
+      <button onclick="createUser()">Criar usuário</button>
+      <p id="create-msg"></p>
+    </div>
+
+    <div class="card">
+      <h2>Trocar minha senha</h2>
+      <label>Senha atual</label><input id="cp-current" type="password">
+      <label>Nova senha (mínimo 8 caracteres)</label><input id="cp-new" type="password">
+      <button class="secondary" onclick="changePassword()">Trocar senha</button>
+      <p id="cp-msg"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Usuários</h2>
+    <table>
+      <thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Ativo</th><th>Último login</th><th>Ações</th></tr></thead>
+      <tbody id="users-body"><tr><td colspan="6">Carregando…</td></tr></tbody>
+    </table>
+    <p><small>Papéis: <b>master</b> gerencia usuários; <b>admin</b> faz tudo menos gerenciar usuários; <b>operator</b> envia, agenda, campanhas e contatos; <b>viewer</b> só lê. Não é possível excluir a si mesmo nem o último master.</small></p>
+  </div>
+</div>
+
+<script>
+function token(){ return localStorage.getItem('wa_token') || ''; }
+async function api(path, opts){
+  const r = await fetch(path, {headers:{'Content-Type':'application/json','Authorization': token() ? 'Bearer '+token() : ''}, ...opts});
+  if(r.status === 401){ location.href = '/login.html'; throw new Error('Não autenticado'); }
+  const t = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(t.error||('Erro '+r.status));
+  return t;
+}
+async function logout(){
+  try{ await api('/api/auth/logout',{method:'POST', body:JSON.stringify({})}); }catch(e){}
+  localStorage.removeItem('wa_token');
+  location.href = '/login.html';
+}
+function fmtDate(iso){ return iso ? new Date(iso).toLocaleString('pt-BR') : '—'; }
+async function refresh(){
+  const users = await api('/api/users');
+  document.getElementById('users-body').innerHTML = users.map(u => `
+    <tr>
+      <td>${u.name}</td><td>${u.email}</td>
+      <td><select onchange="changeRole('${u.id}', this.value)">
+        ${['master','admin','operator','viewer'].map(r=>`<option value="${r}" ${r===u.role?'selected':''}>${r}</option>`).join('')}
+      </select></td>
+      <td>${u.active ? 'Sim' : 'Não'}</td>
+      <td>${fmtDate(u.lastLoginAt)}</td>
+      <td>
+        <button class="secondary small" onclick="toggleActive('${u.id}', ${u.active})">${u.active ? 'Desativar' : 'Ativar'}</button>
+        <button class="secondary small" onclick="resetPassword('${u.id}', '${u.name}')">Redefinir senha</button>
+        <button class="danger small" onclick="deleteUser('${u.id}', '${u.name}')">Excluir</button>
+      </td>
+    </tr>`).join('');
+  const s = await api('/api/status');
+  document.getElementById('status').innerHTML =
+    `<b>Provedor:</b> ${s.provider} &nbsp;|&nbsp; <b>ElevenLabs:</b> ${s.elevenlabsConfigured?'configurado':'não configurado (mock)'}<br>
+     <b>Contatos:</b> ${s.counts.contacts} &nbsp;|&nbsp; <b>Campanhas:</b> ${s.counts.campaigns} &nbsp;|&nbsp; <b>Agendamentos pendentes:</b> ${s.counts.pending} &nbsp;|&nbsp; <b>Usuários:</b> ${users.length}`;
+}
+async function createUser(){
+  const msg = document.getElementById('create-msg');
+  try{
+    await api('/api/users',{method:'POST', body:JSON.stringify({name:document.getElementById('u-name').value, email:document.getElementById('u-email').value, password:document.getElementById('u-password').value, role:document.getElementById('u-role').value})});
+    msg.textContent = 'Usuário criado.'; msg.className='';
+    document.getElementById('u-name').value=''; document.getElementById('u-email').value=''; document.getElementById('u-password').value='';
+    refresh();
+  }catch(e){ msg.textContent = e.message; msg.className='error'; }
+}
+async function changeRole(id, role){
+  try{ await api('/api/users/'+id,{method:'PATCH', body:JSON.stringify({role})}); refresh(); }
+  catch(e){ alert('Erro: '+e.message); refresh(); }
+}
+async function toggleActive(id, active){
+  try{ await api('/api/users/'+id,{method:'PATCH', body:JSON.stringify({active:!active})}); refresh(); }
+  catch(e){ alert('Erro: '+e.message); refresh(); }
+}
+async function resetPassword(id, name){
+  const pw = prompt('Nova senha para '+name+' (mínimo 8 caracteres):');
+  if(!pw) return;
+  try{ await api('/api/users/'+id+'/reset-password',{method:'POST', body:JSON.stringify({password:pw})}); alert('Senha redefinida. Avise o usuário.'); refresh(); }
+  catch(e){ alert('Erro: '+e.message); }
+}
+async function deleteUser(id, name){
+  if(!confirm('Excluir o usuário '+name+'?')) return;
+  try{ await api('/api/users/'+id,{method:'DELETE'}); refresh(); }
+  catch(e){ alert('Erro: '+e.message); }
+}
+async function changePassword(){
+  const msg = document.getElementById('cp-msg');
+  try{
+    await api('/api/auth/change-password',{method:'POST', body:JSON.stringify({currentPassword:document.getElementById('cp-current').value, newPassword:document.getElementById('cp-new').value})});
+    msg.textContent = 'Senha trocada.'; msg.className='';
+    document.getElementById('cp-current').value=''; document.getElementById('cp-new').value='';
+  }catch(e){ msg.textContent = e.message; msg.className='error'; }
+}
+(async ()=>{
+  try{
+    const me = await api('/api/auth/me');
+    document.getElementById('who').textContent = 'Logado como '+me.user.name+' ('+me.user.email+' — '+me.user.role+')';
+    if(me.user.role !== 'master'){
+      document.getElementById('forbidden').style.display='block';
+      return;
+    }
+    document.getElementById('content').style.display='block';
+    await refresh();
+  }catch(e){
+    document.getElementById('forbidden').style.display='block';
+    document.getElementById('forbidden').textContent = 'Acesso negado: '+e.message;
+  }
+})();
+</script>
+<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(()=>{}); }</script>
+</body>
+</html>

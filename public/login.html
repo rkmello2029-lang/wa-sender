@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#25D366">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WA Sender">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>Entrar — WhatsApp Auto Sender</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:20px;background:#f6f7f9;color:#111}
+h1{font-size:24px} h2{font-size:18px;margin-top:28px}
+.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:16px;margin:12px 0}
+label{display:block;margin:10px 0 4px;font-weight:600}
+input{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+button{background:#25D366;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;margin-top:10px;width:100%}
+button.secondary{background:#555}
+small{color:#666}
+.error{color:#b00;font-weight:600}
+.ok{color:#0a7d2c;font-weight:600}
+</style>
+</head>
+<body>
+<h1>📱 WhatsApp Auto Sender</h1>
+
+<div class="card" id="setup-card" style="display:none">
+  <h2>Primeiro acesso — criar o master</h2>
+  <p><small>Nenhum usuário existe ainda. Crie o usuário master, que poderá criar os demais acessos no Painel Master.</small></p>
+  <label>Nome</label><input id="setup-name" placeholder="Seu nome">
+  <label>E-mail</label><input id="setup-email" type="email" placeholder="voce@exemplo.com">
+  <label>Senha (mínimo 8 caracteres)</label><input id="setup-password" type="password">
+  <button onclick="doSetup()">Criar master e entrar</button>
+  <p id="setup-msg"></p>
+</div>
+
+<div class="card" id="login-card">
+  <h2>Entrar</h2>
+  <label>E-mail</label><input id="login-email" type="email" placeholder="voce@exemplo.com">
+  <label>Senha</label><input id="login-password" type="password" onkeydown="if(event.key==='Enter')doLogin()">
+  <button onclick="doLogin()">Entrar</button>
+  <p id="login-msg"></p>
+  <p><small>Esqueceu a senha? Peça ao master para redefini-la no Painel Master.</small></p>
+</div>
+
+<script>
+async function api(path, opts){
+  const r = await fetch(path, {headers:{'Content-Type':'application/json'}, ...opts});
+  const t = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(t.error||('Erro '+r.status));
+  return t;
+}
+async function doLogin(){
+  const msg = document.getElementById('login-msg');
+  try{
+    const r = await api('/api/auth/login',{method:'POST', body:JSON.stringify({email:document.getElementById('login-email').value, password:document.getElementById('login-password').value})});
+    localStorage.setItem('wa_token', r.token);
+    msg.textContent = 'Login feito. Redirecionando…'; msg.className='ok';
+    location.href = r.user.role === 'master' ? '/master.html' : '/';
+  }catch(e){ msg.textContent = e.message; msg.className='error'; }
+}
+async function doSetup(){
+  const msg = document.getElementById('setup-msg');
+  try{
+    await api('/api/auth/setup',{method:'POST', body:JSON.stringify({name:document.getElementById('setup-name').value, email:document.getElementById('setup-email').value, password:document.getElementById('setup-password').value})});
+    document.getElementById('login-email').value = document.getElementById('setup-email').value;
+    document.getElementById('login-password').value = document.getElementById('setup-password').value;
+    msg.textContent = 'Master criado. Entrando…'; msg.className='ok';
+    await doLogin();
+  }catch(e){ msg.textContent = e.message; msg.className='error'; }
+}
+(async ()=>{
+  try{
+    const s = await api('/api/auth/status');
+    if(s.needsSetup){ document.getElementById('setup-card').style.display='block'; document.getElementById('login-card').style.display='none'; }
+  }catch(e){ /* mostra o login normalmente */ }
+  try{
+    const me = await api('/api/auth/me');
+    if(me.user) location.href = me.user.role === 'master' ? '/master.html' : '/';
+  }catch(e){ /* não logado: fica no login */ }
+})();
+</script>
+<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(()=>{}); }</script>
+</body>
+</html>
