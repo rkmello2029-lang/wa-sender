@@ -52,6 +52,29 @@ th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;font-
 <div id="content" style="display:none">
   <div class="card" id="status">Carregando status…</div>
 
+  <div class="card">
+    <h2>🔌 Conexão WhatsApp — token e provedor</h2>
+    <p><small>Cole aqui o token para o sistema enviar de verdade. Sem token, ele fica em modo de teste (mock). O token nunca aparece de volta na tela depois de salvo. Se o campo estiver travado, o valor já está nas variáveis de ambiente do servidor — nesse caso, altere por lá.</small></p>
+    <label>Provedor</label>
+    <select id="set-provider">
+      <option value="uazapi">Uazapi</option>
+      <option value="official">WhatsApp oficial (Meta)</option>
+      <option value="mock">Mock (só teste, não envia)</option>
+    </select>
+    <label>Endereço da Uazapi</label><input id="set-uazapi-base" placeholder="https://api.uazapi.com">
+    <p><small>Plano gratuito da Uazapi usa <code>https://free.uazapi.com</code>; plano pago usa <code>https://api.uazapi.com</code>.</small></p>
+    <label>Token da Uazapi</label><input id="set-uazapi-token" type="password" placeholder="Cole o token da instância">
+    <p><small id="set-uazapi-hint"></small></p>
+    <label>Chave da ElevenLabs (áudio, opcional)</label><input id="set-elevenlabs-key" type="password" placeholder="Chave da ElevenLabs (opcional)">
+    <label>ID da voz ElevenLabs (opcional)</label><input id="set-elevenlabs-voice" placeholder="ID da voz clonada (opcional)">
+    <button onclick="saveSettings()">Salvar conexão</button>
+    <p id="settings-msg"></p>
+    <label style="margin-top:16px">Enviar um teste para o seu número</label>
+    <input id="test-phone" placeholder="Seu número com DDD, ex: 11999999999" inputmode="tel">
+    <button class="secondary" onclick="sendTest()">Enviar teste</button>
+    <p><small>No plano grátis da hospedagem, o que é salvo aqui se perde se o serviço reiniciar. Para valer para sempre, configure nas variáveis de ambiente da Render (ou me peça que eu configure por lá).</small></p>
+  </div>
+
   <div class="grid">
     <div class="card">
       <h2>Criar usuário</h2>
@@ -163,6 +186,53 @@ async function changePassword(){
     document.getElementById('cp-current').value=''; document.getElementById('cp-new').value='';
   }catch(e){ msg.textContent = e.message; msg.className='error'; }
 }
+async function loadSettings(){
+  try{
+    const s = await api('/api/settings');
+    document.getElementById('set-provider').value = s.provider || 'mock';
+    document.getElementById('set-provider').disabled = !!s.fromEnv.provider;
+    document.getElementById('set-uazapi-base').value = s.uazapiBaseUrl || '';
+    document.getElementById('set-uazapi-base').disabled = !!s.fromEnv.uazapiBaseUrl;
+    document.getElementById('set-uazapi-token').disabled = !!s.fromEnv.uazapiToken;
+    document.getElementById('set-uazapi-token').placeholder = s.uazapiConfigured ? '•••••• (token já salvo — deixe em branco para manter)' : 'Cole o token da instância';
+    document.getElementById('set-uazapi-hint').textContent = s.uazapiConfigured ? 'Token da Uazapi configurado.' : 'Nenhum token da Uazapi configurado — o sistema está em modo de teste.';
+    document.getElementById('set-elevenlabs-key').disabled = !!s.fromEnv.elevenlabsApiKey;
+    document.getElementById('set-elevenlabs-key').placeholder = s.elevenlabsConfigured ? '•••••• (chave já salva — deixe em branco para manter)' : 'Chave da ElevenLabs (opcional)';
+    document.getElementById('set-elevenlabs-voice').value = s.panelElevenlabsVoiceId || s.elevenlabsVoiceId || '';
+    document.getElementById('set-elevenlabs-voice').disabled = !!s.fromEnv.elevenlabsVoiceId;
+  }catch(e){ /* mostra os campos vazios */ }
+}
+async function saveSettings(){
+  const msg = document.getElementById('settings-msg');
+  try{
+    const body = { provider: document.getElementById('set-provider').value };
+    const base = document.getElementById('set-uazapi-base').value.trim();
+    if(base) body.uazapiBaseUrl = base;
+    const tok = document.getElementById('set-uazapi-token').value.trim();
+    if(tok) body.uazapiToken = tok;
+    const ek = document.getElementById('set-elevenlabs-key').value.trim();
+    if(ek) body.elevenlabsApiKey = ek;
+    const ev = document.getElementById('set-elevenlabs-voice').value.trim();
+    if(ev) body.elevenlabsVoiceId = ev;
+    const r = await api('/api/settings',{method:'POST', body:JSON.stringify(body)});
+    let txt = 'Conexão salva. Provedor: ' + r.provider + (r.uazapiConfigured ? ' — token configurado.' : ' — sem token (modo de teste).');
+    if(r.fromEnv && r.fromEnv.provider && body.provider !== r.provider) txt += ' Atenção: o provedor está travado em "' + r.provider + '" pelas variáveis de ambiente do servidor — altere por lá.';
+    msg.textContent = txt;
+    msg.className = '';
+    document.getElementById('set-uazapi-token').value = '';
+    document.getElementById('set-elevenlabs-key').value = '';
+    loadSettings(); refresh();
+  }catch(e){ msg.textContent = e.message; msg.className='error'; }
+}
+async function sendTest(){
+  const phone = document.getElementById('test-phone').value.trim();
+  if(!phone) return alert('Digite o número para o teste.');
+  try{
+    const r = await api('/api/send',{method:'POST', body:JSON.stringify({to: phone, message: 'Teste do WA Sender — conexão funcionando.'})});
+    alert('Teste enviado: ' + JSON.stringify(r));
+    refresh();
+  }catch(e){ alert('Erro no teste: '+e.message); }
+}
 (async ()=>{
   try{
     const me = await api('/api/auth/me');
@@ -173,6 +243,7 @@ async function changePassword(){
     }
     document.getElementById('content').style.display='block';
     await refresh();
+    loadSettings();
   }catch(e){
     document.getElementById('forbidden').style.display='block';
     document.getElementById('forbidden').textContent = 'Acesso negado: '+e.message;

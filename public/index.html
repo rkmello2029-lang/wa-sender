@@ -373,7 +373,8 @@ async function refresh(){
          <span class="tag ${s.configured ? 'ok' : 'warn'}">Provedor: ${esc(s.provider)}${s.configured ? '' : ' — sem token'}</span>
          <span class="tag ${s.elevenlabsConfigured ? 'ok' : 'warn'}">ElevenLabs: ${s.elevenlabsConfigured ? 'configurado' : 'não configurado (mock)'}</span>
        </div>
-       ${s.warning ? `<p class="warnline">${esc(s.warning)}</p>` : ''}`;
+       ${s.warning ? `<p class="warnline">${esc(s.warning)}</p>` : ''}
+       ${s.configured ? '' : `<p class="warnline">Para enviar de verdade, cole o token no <a href="/master.html">Painel Master → Conexão WhatsApp</a>.</p>`}`;
     contacts = await api('/api/contacts'); renderContacts();
     renderCampaigns(await api('/api/campaigns'));
     renderSchedules(await api('/api/schedules'));

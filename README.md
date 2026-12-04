@@ -82,6 +82,8 @@ Regras de segurança: não é possível excluir a si mesmo nem o último master;
 
 ## 2. Escolher o provedor
 
+**Jeito mais fácil (pelo celular):** depois de criar o login master, abra o **Painel Master → Conexão WhatsApp**, escolha o provedor, cole o token e toque em **Salvar conexão** — dá para testar na hora com o seu número. O token fica salvo no servidor e nunca aparece de volta na tela. Atenção: no plano grátis da hospedagem, o que é salvo pelo painel se perde se o serviço reiniciar; para valer para sempre, configure nas variáveis de ambiente da Render. Se o campo estiver travado no painel, o valor já está nas variáveis de ambiente (elas valem mais que o painel).
+
 ### Opção A — Uazapi (mais simples para começar)
 
 1. Crie a conta em https://uazapi.com e crie uma instância.

@@ -90,6 +90,9 @@ function defaultData() {
     logs: [],      // { id, at, phone, message, provider, status, detail }
     users: [],     // { id, name, email, role, passwordHash, salt, active, createdAt, createdBy, lastLoginAt }
     sessions: [],  // { token, userId, expiresAt, createdAt }
+    // Configuração feita no Painel Master (nunca devolve os tokens na API).
+    // Precedência: variável de ambiente (Render/.env) vale mais que o painel.
+    settings: {},  // { provider, uazapiToken, uazapiBaseUrl, whatsappToken, phoneNumberId, elevenlabsApiKey, elevenlabsVoiceId }
   };
 }
 function loadData() {
@@ -108,6 +111,32 @@ if (!Array.isArray(db.sessions)) db.sessions = [];
 if (!Array.isArray(db.campaigns)) db.campaigns = [];
 if (!Array.isArray(db.schedules)) db.schedules = [];
 if (!Array.isArray(db.logs)) db.logs = [];
+if (!db.settings || typeof db.settings !== 'object') db.settings = {};
+
+// ---------- Configuração pelo painel ----------
+// O .env / variáveis de ambiente valem mais: se a chave já está no ambiente,
+// o painel mostra o campo como travado e não a sobrescreve.
+function applySettings() {
+  const s = db.settings || {};
+  const fromEnv = {
+    provider: Boolean(process.env.PROVIDER),
+    uazapiToken: Boolean(process.env.UAZAPI_TOKEN),
+    uazapiBaseUrl: Boolean(process.env.UAZAPI_BASE_URL),
+    whatsappToken: Boolean(process.env.WHATSAPP_TOKEN),
+    phoneNumberId: Boolean(process.env.PHONE_NUMBER_ID),
+    elevenlabsApiKey: Boolean(process.env.ELEVENLABS_API_KEY),
+    elevenlabsVoiceId: Boolean(process.env.ELEVENLABS_VOICE_ID),
+  };
+  if (!fromEnv.provider) config.provider = String(s.provider || 'mock').toLowerCase();
+  if (!fromEnv.uazapiToken) config.uazapiToken = String(s.uazapiToken || '');
+  if (!fromEnv.uazapiBaseUrl && s.uazapiBaseUrl) config.uazapiBaseUrl = String(s.uazapiBaseUrl).replace(/\/$/, '');
+  if (!fromEnv.whatsappToken) config.whatsappToken = String(s.whatsappToken || '');
+  if (!fromEnv.phoneNumberId) config.phoneNumberId = String(s.phoneNumberId || '');
+  if (!fromEnv.elevenlabsApiKey) config.elevenlabsApiKey = String(s.elevenlabsApiKey || '');
+  if (!fromEnv.elevenlabsVoiceId && s.elevenlabsVoiceId) config.elevenlabsVoiceId = String(s.elevenlabsVoiceId);
+  return fromEnv;
+}
+applySettings();
 const uid = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
 
 // ---------- Utilidades ----------
@@ -704,6 +733,10 @@ const server = http.createServer(async (req, res) => {
       if (p === '/api/users' || p.startsWith('/api/users/')) {
         if (auth.user.role !== 'master') return sendJson(res, 403, { error: 'Só o master pode gerenciar usuários.' });
       }
+      // Configuração (token/provedor): só master — os tokens nunca saem do servidor
+      if (p === '/api/settings') {
+        if (auth.user.role !== 'master') return sendJson(res, 403, { error: 'Só o master pode alterar a configuração.' });
+      }
     }
     // Páginas: login.html e os arquivos do app mobile (PWA) são públicos; as demais exigem sessão (redireciona)
     // O manifest e o service worker PRECISAM ser públicos, senão o navegador não oferece a instalação.
@@ -730,6 +763,46 @@ const server = http.createServer(async (req, res) => {
         return fs.createReadStream(fp).pipe(res);
       }
       return sendJson(res, 404, { error: 'Não encontrado' });
+    }
+
+    // ---------- Configuração pelo painel (só master — já verificado no guard acima) ----------
+    // GET devolve só "configurado ou não" e de onde veio cada valor; nenhum token sai do servidor.
+    if (p === '/api/settings' && req.method === 'GET') {
+      const fromEnv = applySettings();
+      const s = db.settings || {};
+      return sendJson(res, 200, {
+        provider: config.provider,
+        uazapiBaseUrl: config.uazapiBaseUrl,
+        uazapiConfigured: Boolean(config.uazapiToken),
+        whatsappConfigured: Boolean(config.whatsappToken && config.phoneNumberId),
+        phoneNumberId: config.phoneNumberId ? 'configurado' : '',
+        elevenlabsConfigured: Boolean(config.elevenlabsApiKey),
+        elevenlabsVoiceId: config.elevenlabsVoiceId,
+        panelProvider: s.provider || '',
+        panelUazapiBaseUrl: s.uazapiBaseUrl || '',
+        panelElevenlabsVoiceId: s.elevenlabsVoiceId || '',
+        fromEnv,
+      });
+    }
+    if (p === '/api/settings' && req.method === 'POST') {
+      const b = await readBody(req);
+      const s = db.settings || {};
+      if (b.provider !== undefined) {
+        const pv = String(b.provider || '').toLowerCase();
+        if (!['uazapi', 'official', 'mock'].includes(pv)) return sendJson(res, 400, { error: 'Provedor inválido (use uazapi, official ou mock).' });
+        s.provider = pv;
+      }
+      // Só sobrescreve o token quando o campo veio preenchido: em branco = manter o atual.
+      for (const k of ['uazapiToken', 'whatsappToken', 'phoneNumberId', 'elevenlabsApiKey', 'elevenlabsVoiceId']) {
+        if (b[k] !== undefined && String(b[k]).trim() !== '') s[k] = String(b[k]).trim();
+      }
+      if (b.uazapiBaseUrl !== undefined && String(b.uazapiBaseUrl).trim() !== '') s.uazapiBaseUrl = String(b.uazapiBaseUrl).trim();
+      // Limpar: o painel pode mandar {clear: ['uazapiToken']} para apagar um token salvo no painel.
+      if (Array.isArray(b.clear)) for (const k of b.clear) delete s[k];
+      db.settings = s;
+      saveData();
+      const fromEnv = applySettings();
+      return sendJson(res, 200, { ok: true, provider: config.provider, uazapiConfigured: Boolean(config.uazapiToken), elevenlabsConfigured: Boolean(config.elevenlabsApiKey), fromEnv });
     }
 
     // ---------- Gestão de usuários (só master — já verificado no guard acima) ----------
